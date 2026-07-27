@@ -1,0 +1,32 @@
+---
+#- name: Ligando servidor 
+#  vmware_guest_powerstate:
+#    hostname: "vcenter-a.example.local"
+#    username: "{{ userd }}"
+#    password: "{{ passd }}"
+#    validate_certs: no
+#    name: "{{ inventory_hostname_short }}"
+#    state: powered-on
+#  delegate_to: localhost
+
+- name: Coletando info da VM
+  community.vmware.vmware_guest_info:
+    hostname: "vcenter-b2.example.local"
+    username: "{{userd}}"
+    password: "{{passd}}"
+    datacenter: "RJ"
+    validate_certs: no
+    name: "{{ servidor }}"
+  delegate_to: localhost
+  register: info
+
+- name: Atualizando o VMTools
+  community.vmware.vmware_guest_tools_upgrade:
+    hostname: "vcenter-b2.example.local"
+    username: "{{userd}}"
+    password: "{{passd}}"
+    datacenter: "RJ"
+    validate_certs: no
+    moid: "{{info.instance.moid}}"
+  delegate_to: localhost
+  when: info.instance.guest_tools_status == "guestToolsRunning" and info.instance.guest_tools_version != "10360"

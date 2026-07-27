@@ -1,0 +1,150 @@
+---
+#- name: Update de kernel
+#  yum:
+#    name:
+#      - kernel
+#      - redhat-release
+#    state: latest
+#  when: ansible_facts['distribution'] == "RedHat" or ansible_facts['distribution'] == "CentOS"
+
+- name: Update de pacotes em RHEL7 e 8
+  yum:
+    name:
+      - dbus
+      - glibc
+      - kernel
+      - systemd
+      - redhat-release
+      - grub2
+      - git
+      - kpatch-patch
+    state: latest
+     #security: yes
+     #update_only: yes
+     #nobest: yes
+     #skip_broken: yes
+  async: 900   # Set the timeout value (in seconds) for the task
+  poll: 30       # Disable task polling
+  register: update_result
+  when: ansible_facts['distribution_major_version'] >= "7"
+
+- fail:
+    msg: "Falha no update - verificar servidor"
+  when: update_result.rc != 0
+
+#- name: Verificando se necessario reboot
+#  shell: needs-restarting -r
+#  failed_when: false
+#  register: reboot_required
+#  changed_when: false
+#
+#- when: update_result.rc == 0 and reboot_required.rc != 0
+#  block:
+#          #- block:
+#
+#    - name: Desligando o servidor
+#      community.vmware.vmware_guest_powerstate:
+#        hostname: "vcenter-b2.example.local"
+#        username: "{{ userd }}"
+#        password: "{{ passd }}"
+#        validate_certs: no
+#        name: "{{ servidor | upper }}"
+#        state: shutdown-guest
+#      delegate_to: localhost
+#
+#          #    - name: Mostrando infos
+#      #      debug:
+#      #        var: info
+#
+#    - name: Coletando status da VM
+#      community.vmware.vmware_guest_info:
+#        hostname: "vcenter-b2.example.local"
+#        username: "{{userd}}"
+#        password: "{{passd}}"
+#        datacenter: "RJ"
+#        validate_certs: no
+#        name: "{{ servidor | upper }}"
+#      register: info
+#      delegate_to: localhost
+#
+#    - name: Aguarda 240 segundos para o servidor desligar
+#      ansible.builtin.wait_for:
+#        timeout: 240
+#      delegate_to: localhost
+#      when: info.instance.hw_power_status == 'poweredOn'
+#      #until: info.instance.hw_power_status == 'poweredOff'
+#      #retries: 20
+#      #delay: 10
+#
+#
+#    - name: Coletando info da VM antes do update de hardware
+#      community.vmware.vmware_guest_info:
+#        hostname: "vcenter-b2.example.local"
+#        username: "{{userd}}"
+#        password: "{{passd}}"
+#        datacenter: "RJ"
+#        validate_certs: no
+#        name: "{{ servidor | upper }}"
+#      register: info
+#      delegate_to: localhost
+#
+#    - name: Garante o servidor desligado e atualiza o Hardware
+#      community.vmware.vmware_guest:
+#        hostname: "vcenter-b2.example.local"
+#        username: "{{ userd }}"
+#        password: "{{ passd }}"
+#        datacenter: "RJ"
+#        validate_certs: no
+#        name: "{{ servidor | upper }}"
+#        #state: shutdown-guest
+#        hardware:
+#          version: latest
+#          #when: info.instance.hw_power_status == 'poweredOff'
+#      until: info.instance.hw_power_status == 'poweredOff'
+#      retries: 20
+#      delay: 10
+#      delegate_to: localhost
+#
+#    - name: Coletando info da VM apos o update de hardware
+#      community.vmware.vmware_guest_info:
+#        hostname: "vcenter-b2.example.local"
+#        username: "{{userd}}"
+#        password: "{{passd}}"
+#        datacenter: "RJ"
+#        validate_certs: no
+#        name: "{{ servidor | upper }}"
+#      register: info
+#      delegate_to: localhost
+#
+#
+#    - name: Ligando o servidor
+#      community.vmware.vmware_guest_powerstate:
+#        hostname: "vcenter-b2.example.local"
+#        username: "{{ userd }}"
+#        password: "{{ passd }}"
+#        validate_certs: no
+#        name: "{{ servidor | upper }}"
+#        state: powered-on
+#      when: info.instance.hw_version >= 'vmx-13'
+#      delegate_to: localhost
+#
+#    - name: Aguardando o servidor voltar do reboot
+#      wait_for_connection:
+#        timeout: 600
+#        delay: 20
+#      register: connection_result
+#
+#    #- fail:
+#    #    msg: "Servidor demorando muito para voltar"
+#    #  when: "'timeout' in connection_result.msg"
+#
+#    - name: Pingando o servidor
+#      ansible.builtin.ping:
+#      #when: "'timeout' not in connection_result.msg"
+#
+#
+#
+###
+##"guest_tools_status": "guestToolsRunning",
+##"guest_tools_version": "10360",
+#

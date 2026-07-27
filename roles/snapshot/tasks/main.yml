@@ -1,0 +1,23 @@
+- name: Coletando info da VM
+  community.vmware.vmware_guest_info:
+    hostname: "vcenter-b2.example.local"
+    username: "{{userd}}"
+    password: "{{passd}}"
+    datacenter: "RJ"
+    validate_certs: no
+    name: "{{ servidor | upper}}"
+  register: info
+  delegate_to: localhost
+
+- name: Criando Snapshot do servidor
+  community.vmware.vmware_guest_snapshot:
+    hostname: "vcenter-b2.example.local"
+    username: "{{ userd }}"
+    password: "{{ passd }}"
+    datacenter: "RJ"
+    #folder: "{{ folder }}"
+    validate_certs: no
+    moid : "{{ info.instance.moid }}"
+    state: present
+    snapshot_name: "Pre-Update Kernel-{{ ansible_date_time.date }}"
+  delegate_to: localhost

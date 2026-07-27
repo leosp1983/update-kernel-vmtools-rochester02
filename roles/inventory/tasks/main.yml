@@ -1,0 +1,3 @@
+- add_host:
+    name: "{{ servidor | upper }}"
+    groups: linux

@@ -1,0 +1,43 @@
+---
+- name: Adicionando o servidor ao grupo de Inventario
+  hosts: localhost
+  gather_facts: no
+
+  tasks:
+
+  - include_role:
+      name: inventory
+
+
+- name: Criando Snap e Fazendo update do Vmtools
+  hosts: linux
+  gather_facts: True
+  roles:
+    - snapshot
+    - update_kernel
+
+  #- name: Iniciando o block
+  #  block:
+  #    - include_role:
+  #        name: snapshot
+  #      
+  #    #- include_role:
+  #    #    name: update_vmtools
+#
+  #    - include_role:
+  #        name: update_kernel
+  #  when: escolha == "Kernel+Hardware"
+    
+
+#- name: Rodando o Update de Kernel, desligando a VM e atualizando o Hardware
+#  hosts: linux
+#  gather_facts: True
+#  tasks:
+#
+#  - name: Iniciando o block
+#    block:
+#      - include_role:
+#          name: snapshot
+#
+#      
+#    when: escolha == "Kernel" or escolha == "Tudo"
